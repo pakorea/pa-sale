@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2f5d50">
+<title>당근 개별 등록 도우미</title>
+<style>
+:root{--bg:#f6f5f2;--line:#e3e0d9;--ink:#242220;--dim:#6d6862;--acc:#2f5d50;--accs:#e8f0ed;--warn:#a8522c;--warns:#f7ece6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  line-height:1.6;padding:0 0 calc(env(safe-area-inset-bottom) + 28px)}
+.wrap{max-width:600px;margin:0 auto;padding:0 14px}
+header{padding:calc(env(safe-area-inset-top) + 16px) 0 4px}
+h1{font-size:20px;margin:0 0 4px;letter-spacing:-.4px}
+.sub{color:var(--dim);font-size:13.5px;margin:0}
+.bar{position:sticky;top:0;z-index:5;background:rgba(246,245,242,.96);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:6px}
+.bar .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.bar b{color:var(--acc)}
+.tg{border:1.5px solid var(--acc);background:#fff;color:var(--acc);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;
+  font-family:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tg.on{background:var(--acc);color:#fff}
+.note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13.5px;margin:10px 0}
+.note.w{background:var(--warns);border-color:#e0c3b2;color:var(--warn)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}
+.card.done{opacity:.55}
+.hd{display:flex;gap:10px;align-items:flex-start}
+.no{flex-shrink:0;background:var(--acc);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.tt{font-size:15.5px;font-weight:700;letter-spacing:-.3px;line-height:1.4}
+.meta{font-size:13px;color:var(--dim);margin-top:2px}
+.meta b{color:var(--ink)}
+.thumbs{display:flex;gap:4px;margin:10px 0 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.thumbs img{height:64px;border-radius:6px;flex-shrink:0;display:block;-webkit-touch-callout:default}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+button.b{border:1.5px solid var(--acc);background:#fff;color:var(--acc);border-radius:10px;padding:11px 4px;font-size:14px;font-weight:700;
+  font-family:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button.b.done{background:var(--accs)}
+button.ph{grid-column:1 / -1;background:var(--acc);color:#fff;font-size:15px;padding:13px}
+button.ph.done{background:#5b8a7b;color:#fff}
+button.ph:disabled{background:#d8d4cc;border-color:#d8d4cc;color:#6d6862}
+details{margin-top:8px;font-size:13px}
+summary{color:var(--dim);cursor:pointer}
+pre{white-space:pre-wrap;font-family:inherit;background:#faf9f7;border-radius:8px;padding:9px 11px;margin:6px 0 0;font-size:13px}
+.chk{display:flex;align-items:center;gap:9px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:14.5px;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.gal{display:none;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
+.gal img{width:100%;border-radius:8px;display:block;-webkit-touch-callout:default}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:#fff;
+  padding:11px 18px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style></head><body>
+<div class="wrap">
+<header><h1>당근 개별 등록 도우미</h1>
+<p class="sub">품목마다 글 하나씩 올립니다. 사진 저장 → 당근 글쓰기 → 제목·가격·본문 복사해서 붙여넣기.</p></header>
+
+<div class="bar"><div class="row">
+  <div id="stat">불러오는 중…</div>
+  <button class="tg" id="onlyTodo">안 올린 것만</button>
+</div></div>
+
+<div class="note w" id="pace" style="display:none"></div>
+<div class="note"><b>한 번에 다 올리지 마세요.</b> 당근은 한꺼번에 많이 올리면 「전문판매업자」로 글쓰기가 막힐 수 있습니다.
+정해진 개수가 공개돼 있지 않아 <b>하루 5~6개</b>씩 나눠 올리는 걸 권합니다.<br>
+개별 글을 올리기 시작하면 <b>당근에 올려 둔 묶음 글은 내려 주세요</b>(같은 물건이 두 번 올라가 있게 됩니다).</div>
+
+<div id="list"></div>
+<p class="sub" style="margin-top:14px">팔리면 판매 사이트 관리 모드에서 「판매완료」를 누르세요. 이 목록에서 자동으로 빠집니다.<br>
+「올렸어요」 체크는 이 휴대폰에만 저장됩니다.</p>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const SB_URL = "https://vpfscmojmbmmhzpjptca.supabase.co", SB_KEY = "sb_publishable_MKBLfZU_6xBfYJXqt_NP2w_wZTPn7kn";
+const DATA = [{"id": "c1", "no": 1, "title": "캐논 EOS 5D Mark IV 바디 (셔터 67,182컷)", "cat": "디지털기기", "price": 115.0, "photos": ["img/cam/g01_1.jpg", "img/cam/g01_2.jpg"], "body": "셔터 컷수는 67,182컷입니다(2026년 11월 측정 · 셔터 수명 15만 컷 기준 약 45%). 배터리와 충전기가 함께 나갑니다.\n\n· 구성: 바디 + 배터리 + 충전기\n· 상태: 정상 작동 · 셔터 67,182컷\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "c2", "no": 2, "title": "캐논 EF 16-35mm F2.8L III USM 광각 렌즈", "cat": "디지털기기", "price": 110.0, "photos": ["img/cam/g02_1.jpg", "img/cam/g02_2.jpg"], "body": "광학과 AF 모두 정상이며 외관도 깨끗한 편입니다.\n\n· 구성: 렌즈 본품 + 박스\n· 상태: S급 · 광학/AF 정상\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "c3", "no": 3, "title": "캐논 EF 24-70mm F2.8L II USM 신계륵", "cat": "디지털기기", "price": 100.0, "photos": ["img/cam/g03_1.jpg", "img/cam/g03_2.jpg"], "body": "줌링 고무에 사용감이 있으나 광학과 AF는 정상 작동합니다.\n\n· 구성: 렌즈 본품 + 박스\n· 상태: 외관 사용감 있음 · 광학/AF 정상\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "c4", "no": 4, "title": "캐논 EF 24-105mm F4L IS USM 1세대", "cat": "디지털기기", "price": 47.0, "photos": ["img/cam/g04_1.jpg", "img/cam/g04_2.jpg"], "body": "1세대(IS II 아님) 렌즈입니다.\n고무링에 사용감이 있으나 광학과 AF는 정상 작동합니다.\n\n· 구성: 렌즈 본품 + 박스\n· 상태: 외관 사용감 있음 · 광학/AF 정상\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "c5", "no": 5, "title": "캐논 EF 50mm F1.4 USM 단렌즈", "cat": "디지털기기", "price": 19.0, "photos": ["img/cam/g05_1.jpg", "img/cam/g05_2.jpg"], "body": "가볍게 쓰기 좋은 표준 단렌즈입니다. 상태 깨끗합니다.\n\n· 구성: 렌즈 본품 + 박스\n· 상태: S급 · 광학/AF 정상\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "c6", "no": 6, "title": "캐논 EF 85mm F1.2L II USM 만투", "cat": "디지털기기", "price": 95.0, "photos": ["img/cam/g06_1.jpg", "img/cam/g06_2.jpg"], "body": "인물 촬영용 대구경 단렌즈입니다. 상태 깨끗합니다.\n\n· 구성: 렌즈 본품 + 박스\n· 상태: S급 · 광학/AF 정상\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "t1", "no": 7, "title": "아이패드 프로 12.9 4세대 128GB", "cat": "디지털기기", "price": 62.0, "photos": [], "body": "구성품과 상태는 문의 주시면 사진과 함께 자세히 알려드립니다.\n\n· 구성: 확인 중\n· 상태: 확인 중\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "s1", "no": 8, "title": "아마란 100D LED 조명 (반도어·그리드 포함)", "cat": "디지털기기", "price": 15.5, "photos": ["img/std/g20_1.jpg", "img/std/g20_2.jpg", "img/std/g20_3.jpg", "img/std/g20_4.jpg", "img/std/g20_5.jpg"], "body": "반도어와 그리드까지 포함된 풀구성이며, 점등 작동을 확인했습니다.\n\n· 구성: 본체 + 파워선 + 반도어 + 그리드\n· 상태: 작동 확인 완료\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "s2", "no": 9, "title": "포멕스 E400 스트로브 조명", "cat": "디지털기기", "price": 15.0, "photos": ["img/std/g06_1.jpg", "img/std/g06_2.jpg", "img/std/g06_3.jpg", "img/std/g06_4.jpg", "img/std/g06_5.jpg"], "body": "모델링 램프는 없습니다. 발광 작동은 테스트로 확인했습니다.\n\n· 구성: 본체 + 파워선 + 줌리플렉터\n· 상태: 발광 작동 확인 · 모델링 램프 없음\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "s3", "no": 10, "title": "포멕스 E600 스트로브 2개 일괄", "cat": "디지털기기", "price": 25.0, "photos": ["img/std/g07_1.jpg", "img/std/g07_2.jpg", "img/std/g07_3.jpg"], "body": "파워선과 램프가 없어 별도로 준비하셔야 합니다. 2개 일괄입니다.\n\n· 구성: 본체 2개 + 램프 덮개\n· 상태: 파워선·램프 없음\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "b1", "no": 11, "title": "포멕스 소프트박스 75×175 실버 미사용", "cat": "디지털기기", "price": 22.0, "photos": ["img/std/g05_1.jpg", "img/std/g05_2.jpg", "img/std/g05_3.jpg", "img/std/g05_4.jpg", "img/std/g05_5.jpg"], "body": "스피드링·살대·속디퓨저·겉디퓨저·파우치까지 구성품이 전부 있습니다. 같은 규격의 사용하던 제품도 따로 올려 두었습니다.\n\n· 구성: 본체 + 스피드링 + 살대 4개 + 속디퓨저 + 겉디퓨저 + 파우치\n· 상태: 미사용 · 구성품 전부 있음\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "b4", "no": 12, "title": "포멕스 소프트박스 75×175 (사용품)", "cat": "디지털기기", "price": 15.0, "photos": ["img/std/g24_1.jpg", "img/std/g24_2.jpg"], "body": "사용하던 포멕스 75×175 소프트박스입니다. 상태는 직접 확인하시는 편이 정확합니다. 같은 규격의 미사용 제품도 따로 올려 두었습니다.\n\n· 구성: 본품\n· 상태: 상태 확인 필요\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "b2", "no": 13, "title": "고독스 옥타 120 원터치 소프트박스", "cat": "디지털기기", "price": 4.0, "photos": ["img/std/g17_1.jpg", "img/std/g17_2.jpg", "img/std/g17_3.jpg", "img/std/g17_4.jpg", "img/std/g17_5.jpg", "img/std/g17_6.jpg", "img/std/g17_7.jpg"], "body": "속디퓨저 부착부 한 곳이 떨어져 있습니다. 사용에는 지장 없으나 감안하고 보세요. 스피드링 부착형입니다.\n\n· 구성: 본체 + 속디퓨저 + 겉디퓨저 + 그리드 + 파우치\n· 상태: 속디퓨저 부착부 1곳 떨어짐\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "b3", "no": 14, "title": "난라이트 파라볼릭 150 소프트박스", "cat": "디지털기기", "price": 9.0, "photos": ["img/std/g18_1.jpg", "img/std/g18_2.jpg", "img/std/g18_3.jpg"], "body": "디퓨저가 없습니다. 본체와 스피드링, 파우치만 나갑니다.\n\n· 구성: 본체 + 스피드링 + 파우치\n· 상태: 디퓨저 없음\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "b6", "no": 15, "title": "포멕스 옥타 150 실버 소프트박스", "cat": "디지털기기", "price": 10.0, "photos": ["img/std/g26_1.jpg"], "body": "대형 옥타 소프트박스입니다.\n\n· 구성: 본품\n· 상태: 상태 확인 필요\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "g1", "no": 16, "title": "포멕스 소프트박스 그리드 80×120 2개", "cat": "디지털기기", "price": 9.0, "photos": ["img/std/g27_1.jpg"], "body": "소프트박스용 그리드 2개 일괄입니다.\n\n· 구성: 본품 2개\n· 상태: 상태 확인 필요\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "g2", "no": 17, "title": "포멕스 소프트박스 그리드 100×140", "cat": "디지털기기", "price": 5.5, "photos": ["img/std/g28_1.jpg", "img/std/g28_2.jpg"], "body": "소프트박스용 그리드입니다.\n\n· 구성: 본품\n· 상태: 상태 확인 필요\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "g3", "no": 18, "title": "포멕스 소프트박스 그리드 40×120", "cat": "디지털기기", "price": 3.5, "photos": ["img/std/g29_1.jpg"], "body": "스트립 소프트박스용 그리드입니다.\n\n· 구성: 본품\n· 상태: 상태 확인 필요\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "r1", "no": 19, "title": "매틴 반사판 M 화이트/실버", "cat": "디지털기기", "price": 1.2, "photos": ["img/std/g09_1.jpg", "img/std/g09_2.jpg", "img/std/g09_3.jpg"], "body": "전용 파우치가 함께 나갑니다.\n\n· 구성: 본품 + 전용 파우치\n· 상태: 사용감 있음 · 정상\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "r2", "no": 20, "title": "페리 반사판 M 2개 화이트/실버", "cat": "디지털기기", "price": 1.2, "photos": ["img/std/g14_1.jpg", "img/std/g14_2.jpg", "img/std/g15_1.jpg", "img/std/g15_2.jpg"], "body": "2개 일괄입니다. 파우치 포함입니다.\n\n· 구성: 본품 2개 + 파우치\n· 상태: 사용감 있음 · 정상\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "r3", "no": 21, "title": "유쾌한생각 직사각 반사판 24×36 2개", "cat": "디지털기기", "price": 1.3, "photos": ["img/std/g21_1.jpg", "img/std/g21_2.jpg", "img/std/g21_3.jpg", "img/std/g21_4.jpg", "img/std/g21_5.jpg", "img/std/g22_1.jpg", "img/std/g22_2.jpg", "img/std/g22_3.jpg"], "body": "2개 일괄이며 그중 1개는 손상이 있습니다. 가격에 반영했습니다.\n\n· 구성: 본품 2개 + 파우치\n· 상태: 2개 중 1개 손상 있음\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "e1", "no": 22, "title": "프리츠 600W 유선 진공청소기", "cat": "생활가전", "price": 1.8, "photos": ["img/std/g04_1.jpg", "img/std/g04_2.jpg", "img/std/g04_3.jpg", "img/std/g04_4.jpg", "img/std/g04_5.jpg"], "body": "유선 600W 제품이며 작동 확인했습니다. 본품만 나갑니다.\n\n· 구성: 본품만\n· 상태: 작동 확인 완료 · 모델 FZ-600Vc\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "e2", "no": 23, "title": "밀워키 충전식 송풍기 (배터리 포함)", "cat": "기타 중고물품", "price": 13.0, "photos": ["img/std/g19_1.jpg", "img/std/g19_2.jpg", "img/std/g19_3.jpg"], "body": "본체와 배터리 1개 구성입니다. 충전기는 없습니다.\n\n· 구성: 본체 + 배터리 1개\n· 상태: 충전기 없음\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "e3", "no": 24, "title": "유파 유선 전기스토브", "cat": "생활가전", "price": 1.3, "photos": ["img/std/g23_1.jpg", "img/std/g23_2.jpg", "img/std/g23_3.jpg", "img/std/g23_4.jpg"], "body": "작동 확인했습니다.\n\n· 구성: 본체\n· 상태: 작동 확인 완료\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "b5", "no": 25, "title": "포멕스 45×45 소프트박스", "cat": "디지털기기", "price": 3.5, "photos": ["img/std/g25_1.jpg", "img/std/g25_2.jpg"], "body": "소형 소프트박스입니다.\n\n· 구성: 본품\n· 상태: 상태 확인 필요\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "p1", "no": 26, "title": "V마운트 배터리 26V 4개 + 2채널 충전기", "cat": "디지털기기", "price": 70.0, "photos": ["img/std/g02_1.jpg", "img/std/g02_2.jpg", "img/std/g02_3.jpg", "img/std/g02_4.jpg"], "body": "배터리 4개와 2채널 충전기 세트입니다. 모델은 FS-NV260입니다.\n\n· 구성: 배터리 4개 + 2채널 충전기 1개\n· 상태: 정상 작동 · 모델 FS-NV260\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "p2", "no": 27, "title": "SMDV 무선 수신기 8개", "cat": "디지털기기", "price": 10.5, "photos": ["img/std/g16_1.jpg", "img/std/g16_2.jpg"], "body": "수신기 본체만 8개 일괄입니다. 송신기와 케이블은 없습니다. 조명 여러 대를 동시에 연결할 수 있습니다.\n\n· 구성: 수신기 본체 8개\n· 상태: 송신기·케이블 없음\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "p3", "no": 28, "title": "16구 멀티탭", "cat": "생활가전", "price": 2.5, "photos": ["img/std/g01_1.jpg", "img/std/g01_2.jpg", "img/std/g01_3.jpg"], "body": "배선용 꽂음 접속기입니다. AC 250V 16A 규격입니다.\n\n· 구성: 본품\n· 상태: 정상 · AC 250V 16A\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}, {"id": "e4", "no": 29, "title": "마네킹 2종 5개 일괄", "cat": "기타 중고물품", "price": 30.0, "photos": ["img/std/g30_1.jpg"], "body": "2종 5개 일괄입니다.\n\n· 구성: 2종 5개\n· 상태: 상태 확인 필요\n\n스튜디오를 정리하면서 내놓는 장비입니다.\n직거래 우선이며 택배 발송도 가능합니다.\n다른 촬영장비도 함께 정리 중이라, 여러 개 같이 가져가시면 가격 조정해 드려요."}];
+const KEY = "pa_daangn_posted_v1";
+const today = (() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); })();
+let posted = {}; try { posted = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { posted = {}; }
+let onlyTodo = false, LIVE = [], PRICE = {};
+const man = v => (Number.isInteger(v) ? v : +v.toFixed(1)) + "만원";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const FILES = {}, LOADING = {};
+
+function toast(m){ const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 1600); }
+async function copyText(txt){
+  try { await navigator.clipboard.writeText(txt); return true; } catch(e){}
+  const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 999999);
+  let ok = false; try { ok = document.execCommand("copy"); } catch(e){} ta.remove(); return ok;
+}
+async function prefetch(d){
+  if (FILES[d.id] || LOADING[d.id] || !d.photos.length) return;
+  LOADING[d.id] = true;
+  try {
+    FILES[d.id] = await Promise.all(d.photos.map(async (p, k) => {
+      const b = await (await fetch(p)).blob();
+      return new File([b], "당근_" + d.no + "번_" + (k+1) + ".jpg", {type: "image/jpeg"}); }));
+  } catch(e) { FILES[d.id] = null; }
+  LOADING[d.id] = false;
+}
+function stat(){
+  const total = LIVE.length, done = LIVE.filter(d => posted[d.id]).length;
+  const td = LIVE.filter(d => posted[d.id] === today).length;
+  document.getElementById("stat").innerHTML = "올림 <b>" + done + " / " + total + "</b> · 오늘 <b>" + td + "</b>개";
+  const p = document.getElementById("pace");
+  if (td >= 6){ p.style.display = "block"; p.textContent = "오늘 " + td + "개 올렸습니다. 나머지는 내일 이어서 올리는 걸 권합니다."; }
+  else p.style.display = "none";
+}
+function render(){
+  const list = document.getElementById("list"); list.innerHTML = "";
+  LIVE.filter(d => !onlyTodo || !posted[d.id]).forEach(d => {
+    const n = d.photos.length;
+    const c = document.createElement("div"); c.className = "card" + (posted[d.id] ? " done" : ""); c.dataset.id = d.id;
+    c.innerHTML =
+      '<div class="hd"><div class="no">' + d.no + '</div><div><div class="tt">' + esc(d.title) + '</div>' +
+      '<div class="meta"><b>' + man(PRICE[d.id]) + '</b> · 카테고리 ' + esc(d.cat) + ' · 사진 ' + n + '장</div></div></div>' +
+      (n ? '<div class="thumbs">' + d.photos.map(p => '<img loading="lazy" src="' + p + '" alt="">').join("") + '</div>' : '') +
+      '<div class="btns">' +
+        '<button class="b ph" data-a="ph"' + (n ? '' : ' disabled') + '>' + (n ? '사진 ' + n + '장 저장' : '사진 없음 — 사진 생기면 올리세요') + '</button>' +
+        '<button class="b" data-a="title">제목</button><button class="b" data-a="price">가격</button><button class="b" data-a="body">본문</button>' +
+      '</div>' +
+      '<div class="gal"></div>' +
+      '<details><summary>본문 미리 보기</summary><pre>' + esc(d.body) + '</pre></details>' +
+      '<label class="chk"><input type="checkbox"' + (posted[d.id] ? ' checked' : '') + '> 당근에 올렸어요' +
+      (posted[d.id] ? ' <span style="font-weight:400;color:var(--dim);font-size:12.5px">(' + posted[d.id] + ')</span>' : '') + '</label>';
+    list.appendChild(c);
+    io.observe(c);
+  });
+  stat();
+}
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting){ const d = LIVE.find(x => x.id === e.target.dataset.id); if (d) prefetch(d); io.unobserve(e.target); }
+}), {rootMargin: "400px"});
+
+document.getElementById("list").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const card = b.closest(".card"); const d = LIVE.find(x => x.id === card.dataset.id); if (!d) return;
+  const a = b.dataset.a;
+  if (a === "ph"){
+    const f = FILES[d.id];
+    if (!f){ prefetch(d); toast("사진을 받는 중입니다. 잠시 뒤 다시 눌러 주세요"); return; }
+    if (navigator.canShare && navigator.canShare({files: f})){
+      try { await navigator.share({files: f}); b.classList.add("done"); b.textContent = "사진 저장함 — 다시 저장하려면 누르기"; }
+      catch(err){ if (err && err.name !== "AbortError") showGal(card, d); }
+    } else showGal(card, d);
+    return;
+  }
+  const txt = a === "title" ? d.title : a === "price" ? String(Math.round(PRICE[d.id] * 10000)) : d.body;
+  if (await copyText(txt)){ b.classList.add("done"); toast((a === "title" ? "제목" : a === "price" ? "가격" : "본문") + " 복사했습니다"); }
+  else toast("복사가 안 됐습니다. 본문 미리 보기에서 길게 눌러 복사하세요");
+});
+function showGal(card, d){
+  const g = card.querySelector(".gal"); g.style.display = "grid";
+  g.innerHTML = d.photos.map(p => '<img src="' + p + '" alt="">').join("");
+  toast("이 휴대폰은 한 번에 저장이 안 됩니다. 사진을 하나씩 길게 눌러 저장하세요");
+}
+document.getElementById("list").addEventListener("change", e => {
+  if (e.target.type !== "checkbox") return;
+  const id = e.target.closest(".card").dataset.id;
+  if (e.target.checked) posted[id] = today; else delete posted[id];
+  try { localStorage.setItem(KEY, JSON.stringify(posted)); } catch(err){}
+  render();
+});
+document.getElementById("onlyTodo").addEventListener("click", e => {
+  onlyTodo = !onlyTodo; e.currentTarget.classList.toggle("on", onlyTodo); render();
+});
+
+(async () => {
+  const H = {apikey: SB_KEY, Authorization: "Bearer " + SB_KEY};
+  try {
+    const [r1, r2] = await Promise.all([
+      fetch(SB_URL + "/rest/v1/pa_sale_review?select=item_id,status,new_price", {headers: H}),
+      fetch(SB_URL + "/rest/v1/pa_sale_status?select=item_id,sold", {headers: H})]);
+    if (!r1.ok || !r2.ok) throw 0;
+    const rev = Object.fromEntries((await r1.json()).map(x => [x.item_id, x]));
+    const sold = new Set((await r2.json()).filter(x => x.sold).map(x => x.item_id));
+    const st = id => (rev[id] || {}).status || "wait";
+    LIVE = DATA.filter(d => (st(d.id) === "approved" || st(d.id) === "edited") && !sold.has(d.id));
+    LIVE.forEach(d => { PRICE[d.id] = (st(d.id) === "edited" && rev[d.id].new_price != null) ? Number(rev[d.id].new_price) : d.price; });
+    render();
+  } catch(e){
+    document.getElementById("stat").textContent = "판매 상태를 못 불러왔습니다. 잠시 뒤 새로고침해 주세요.";
+  }
+})();
+</script>
+</body></html>
