@@ -32,6 +32,18 @@ button.sec.done{background:var(--accs)}
 .gal{display:none;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}
 .gal img{width:100%;border-radius:8px;display:block;-webkit-touch-callout:default}
 .note{font-size:13px;color:var(--dim);margin-top:8px}
+/* 품목별 가격 · 사진 미리 보기 (261222) */
+.items{background:#fff;border:1px solid var(--line);border-radius:12px;margin:-6px 0 14px;font-size:14px}
+.items summary{cursor:pointer;padding:10px 14px;font-weight:700;color:var(--acc);list-style:none}
+.items summary::-webkit-details-marker{display:none}
+.items summary:after{content:" ▾"}.items[open] summary:after{content:" ▴"}
+.items .cat{padding:8px 14px 2px;font-size:12.5px;font-weight:700;color:var(--dim);border-top:1px solid #efece6}
+.items .it{display:flex;gap:8px;padding:3px 14px}.items .it span:first-child{color:var(--dim);min-width:24px;text-align:right}
+.items .it b{margin-left:auto;white-space:nowrap;font-weight:600}
+.items .it.tot{border-top:1px solid #efece6;margin-top:6px;padding:8px 14px 10px;font-weight:700}
+.thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 10px}
+.thumbs div{position:relative}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;background:#eee}
+.thumbs span{position:absolute;left:3px;top:3px;background:rgba(255,255,255,.9);border-radius:4px;font-size:10.5px;font-weight:700;padding:0 4px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:#fff;
   padding:11px 18px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
@@ -50,10 +62,12 @@ button.sec.done{background:var(--accs)}
 <p class="sub">당근·번개장터·중고나라·SLR클럽·DOF 카페 — 어디든 같은 글 하나로 올립니다. 위에서부터 순서대로 누르세요.</p></header>
 
 <div class="live" id="live">불러오는 중…</div>
+<details class="items" id="items" style="display:none"></details>
 <div class="sold" id="soldbox"></div>
 
 <div class="step"><h2><i>1</i>사진 10장 저장</h2>
 <p>누르면 공유 창이 뜹니다 → <b>「이미지 10개 저장」</b>을 누르면 사진첩에 들어갑니다.</p>
+<div class="thumbs" id="thumbs"></div>
 <button class="big" id="bPhotos">사진 10장 저장하기</button>
 <div class="note" id="photoNote"></div>
 <div class="gal" id="gal"></div></div>
@@ -117,6 +131,15 @@ function build(rev, sold){
   TEXT.body = L.join("\n");
   TEXT.price = String(Math.round(total * 10000));
   document.getElementById("live").innerHTML = "지금 판매중 <b>" + live.length + "품목 · " + man(total) + "</b>";
+  const it = document.getElementById("items"); const IL = [];
+  SECTIONS.forEach(([cat, ids]) => {
+    const list = ids.filter(id => on.has(id)); if (!list.length) return;
+    IL.push('<div class="cat">' + cat + '</div>');
+    list.forEach(id => { const d = byId[id];
+      IL.push('<div class="it"><span>' + d.no + '</span><span>' + d.name + '</span><b>' + man(price(id)) + '</b></div>'); });
+  });
+  IL.push('<div class="it tot"><span></span><span>합계 ' + live.length + '품목</span><b>' + man(total) + '</b></div>');
+  it.innerHTML = '<summary>품목별 가격 보기</summary>' + IL.join(""); it.style.display = "block";
   const gone = DATA.filter(d => sold.has(d.id)).map(d => d.no + "번");
   const sb = document.getElementById("soldbox");
   if (gone.length){ sb.style.display = "block";
@@ -142,6 +165,7 @@ async function load(){
   }
 }
 
+document.getElementById("thumbs").innerHTML = PHOTOS.map((p, i) => '<div><img src="upload/' + p + '" alt=""><span>' + (i + 1) + '</span></div>').join("");
 // 사진은 미리 받아둔다 — 버튼을 누른 그 순간에 공유 창을 열어야 아이폰이 막지 않음
 let FILES = null;
 (async () => {
