@@ -33,6 +33,9 @@ button.sec.done{background:var(--accs)}
 .gal img{width:100%;border-radius:8px;display:block;-webkit-touch-callout:default}
 .note{font-size:13px;color:var(--dim);margin-top:8px}
 /* 품목별 가격 · 사진 미리 보기 (261222) */
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1.5px solid var(--acc);border-radius:12px;overflow:hidden;margin:12px 0 2px}
+.tabs a{padding:10px 4px;text-align:center;font-weight:700;font-size:14.5px;color:var(--acc);text-decoration:none}
+.tabs a.on{background:var(--acc);color:#fff}
 .items{background:#fff;border:1px solid var(--line);border-radius:12px;margin:-6px 0 14px;font-size:14px}
 .items summary{cursor:pointer;padding:10px 14px;font-weight:700;color:var(--acc);list-style:none}
 .items summary::-webkit-details-marker{display:none}
@@ -59,7 +62,8 @@ button.sec.done{background:var(--accs)}
 </style></head><body>
 <div class="wrap">
 <header><h1>판매글 올리기 도우미</h1>
-<p class="sub">당근·번개장터·중고나라·SLR클럽·DOF 카페 — 어디든 같은 글 하나로 올립니다. 위에서부터 순서대로 누르세요.</p></header>
+<p class="sub">당근·번개장터·중고나라·SLR클럽·DOF 카페 — 어디든 같은 글 하나로 올립니다. 위에서부터 순서대로 누르세요.</p>
+<div class="tabs"><a class="on" href="upload.html">전체 묶음 글 1개</a><a href="daangn.html">품목별 글</a></div></header>
 
 <div class="live" id="live">불러오는 중…</div>
 <details class="items" id="items" style="display:none"></details>
