@@ -35,10 +35,19 @@ button.sec.done{background:var(--accs)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:#fff;
   padding:11px 18px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+/* 칸 접고 펴기 (261222) — 처음엔 1번만 펼침, 한 칸 끝나면 접고 다음 칸 열기 */
+.step h2{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.step h2:after{content:"접기 ▴";order:4;margin-left:auto;font-size:12px;font-weight:400;color:var(--dim)}
+.step.shut{padding-top:11px;padding-bottom:11px}
+.step.shut h2{margin:0}
+.step.shut h2:after{content:"펼치기 ▾"}
+.step.shut > :not(h2){display:none}
+.step.ok h2 i{background:#9bb5ac}
+.step.ok h2:before{content:"완료";order:3;font-size:12px;font-weight:700;color:var(--acc);background:#e9f1ee;border-radius:6px;padding:1px 7px}
 </style></head><body>
 <div class="wrap">
 <header><h1>판매글 올리기 도우미</h1>
-<p class="sub">당근·번개장터에 글 하나로 올립니다. 위에서부터 순서대로 누르세요.</p></header>
+<p class="sub">당근·번개장터·중고나라·SLR클럽·DOF 카페 — 어디든 같은 글 하나로 올립니다. 위에서부터 순서대로 누르세요.</p></header>
 
 <div class="live" id="live">불러오는 중…</div>
 <div class="sold" id="soldbox"></div>
@@ -50,7 +59,7 @@ button.sec.done{background:var(--accs)}
 <div class="gal" id="gal"></div></div>
 
 <div class="step"><h2><i>2</i>앱에서 글쓰기 열기</h2>
-<p>당근(또는 번개장터) 앱 → 글쓰기 → 사진 고르기에서 <b>방금 저장한 10장을 1번부터 순서대로</b> 선택하세요.</p></div>
+<p>올릴 앱(또는 카페) → 글쓰기 → 사진 고르기에서 <b>방금 저장한 10장을 1번부터 순서대로</b> 선택하세요.</p></div>
 
 <div class="step"><h2><i>3</i>제목</h2>
 <button class="sec" data-copy="title">제목 복사</button><div class="prev" id="pTitle"></div></div>
@@ -69,7 +78,7 @@ button.sec.done{background:var(--accs)}
 
 <div class="step"><h2><i>✓</i>팔리고 나면</h2>
 <p>사이트에서 판매완료로 표시한 뒤 이 페이지를 다시 열면, 팔린 품목이 빠진 <b>본문과 새 합계</b>가 나옵니다.
-앱에서 글 수정 → <b>가격·본문만 다시 붙여넣기</b>. 사진은 그대로 두셔도 됩니다.</p></div>
+앱에서 글 수정 → <b>가격·본문만 다시 붙여넣기</b>. 사진은 그대로 두셔도 됩니다.<br>SLR클럽은 글 수정이 안 되니 <b>「내용추가」</b>로 「○번 판매완료」 한 줄만 남기세요.</p></div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -169,5 +178,25 @@ document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click"
   if (ok){ b.classList.add("done"); toast("복사했습니다 — 앱에 붙여넣으세요"); } else toast("복사가 안 됐습니다. 아래 글을 길게 눌러 복사하세요");
 }));
 load();
+// 칸 접고 펴기 (261222)
+(function(){
+  const steps = Array.from(document.querySelectorAll(".step"));
+  const hasBtn = s => !!s.querySelector("button");
+  function show(i){ if (steps[i]) steps[i].classList.remove("shut"); }
+  steps.forEach((s, i) => {
+    if (i > 0) s.classList.add("shut");
+    s.querySelector("h2").addEventListener("click", () => s.classList.toggle("shut"));
+    s.querySelectorAll("button").forEach(b => new MutationObserver(() => {
+      if (!b.classList.contains("done") || s.classList.contains("ok")) return;
+      s.classList.add("ok");
+      setTimeout(() => {
+        s.classList.add("shut");
+        let j = i + 1; show(j);
+        while (steps[j] && !hasBtn(steps[j]) && j < steps.length - 2) { j++; show(j); }
+        const t = steps[i + 1]; if (t) t.scrollIntoView({behavior: "smooth", block: "start"});
+      }, 700);
+    }).observe(b, {attributes: true, attributeFilter: ["class"]}));
+  });
+})();
 </script>
 </body></html>
